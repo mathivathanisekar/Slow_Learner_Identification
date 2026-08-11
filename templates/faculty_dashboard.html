@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Faculty Dashboard</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI';
+    display: flex;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 220px;
+    height: 100vh;
+    background: #1e3c72;
+    color: white;
+    position: fixed;
+}
+
+.sidebar h2 {
+    text-align: center;
+    padding: 20px;
+}
+
+.sidebar a {
+    display: block;
+    padding: 12px 20px;
+    color: white;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #2a5298;
+}
+
+/* MAIN */
+.main {
+    margin-left: 220px;
+    width: 100%;
+    background: #f4f6fb;
+}
+
+/* HEADER */
+.header {
+    background: #1e3c72;
+    color: white;
+    padding: 15px;
+}
+
+/* CONTENT */
+.container {
+    padding: 30px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+/* DASHBOARD CARDS */
+.summary {
+    display: flex;
+    gap: 20px;
+}
+
+.box {
+    flex: 1;
+    padding: 20px;
+    border-radius: 10px;
+    color: white;
+    text-align: center;
+}
+
+.total { background: #3498db; }
+.slowbox { background: #e74c3c; }
+.normalbox { background: #2ecc71; }
+
+/* TABLE */
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 10px;
+    text-align: center;
+}
+
+th {
+    background: #1e3c72;
+    color: white;
+}
+
+.slow { color: red; font-weight: bold; }
+.normal { color: green; font-weight: bold; }
+
+/* HIDE SECTIONS */
+.section { display: none; }
+.active { display: block; }
+
+button {
+    background: #2a5298;
+    color: white;
+    padding: 8px 12px;
+    border: none;
+    cursor: pointer;
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h2>Faculty</h2>
+
+    <a onclick="showSection(event,'dashboard')" class="active">Dashboard</a>
+    <a onclick="showSection(event,'upload')">Upload Material</a>
+    <a onclick="showSection(event,'syllabus')">Syllabus</a>
+    <a onclick="showSection(event,'attendance')">Student Attendance</a>
+    <a onclick="showSection(event,'students')">Student List</a>
+    <a onclick="showSection(event,'slow')">Slow Learners</a>
+    <a onclick="showSection(event,'topic')">Topic-wise</a>
+    <a href="/logout">Logout</a>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<div class="header">
+    <h2>Faculty Dashboard</h2>
+</div>
+
+<div class="container">
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="section active">
+
+<div class="summary">
+    <div class="box total">
+        <h3>Total Students</h3>
+        <p>{{ students|length }}</p>
+    </div>
+
+    <div class="box slowbox">
+        <h3>Slow Learners</h3>
+        <p>{{ students | selectattr('Prediction','equalto','Slow Learner') | list | length }}</p>
+    </div>
+
+    <div class="box normalbox">
+        <h3>Normal Students</h3>
+        <p>{{ students | selectattr('Prediction','equalto','Normal') | list | length }}</p>
+    </div>
+</div>
+
+<br>
+
+<div class="card">
+    <h3>Performance Graph</h3>
+    <canvas id="chart"></canvas>
+</div>
+
+</div>
+
+<!-- SYLLABUS -->
+<div id="syllabus" class="section">
+    <div class="card">
+        <h3>AI Syllabus</h3>
+
+        <ul>
+            <li><b>Unit I:</b> Problem Solving</li>
+            <li><b>Unit II:</b> Probabilistic Reasoning</li>
+            <li><b>Unit III:</b> Supervised Learning</li>
+            <li><b>Unit IV:</b> Unsupervised Learning</li>
+            <li><b>Unit V:</b> Neural Networks</li>
+        </ul>
+
+    </div>
+</div>
+
+<!-- UPLOAD -->
+<div id="upload" class="section">
+    <div class="card">
+        <h3>Upload Study Material</h3>
+
+        <form action="/upload-material" method="post" enctype="multipart/form-data">
+            <input type="file" name="file" required><br><br>
+            <button>Upload</button>
+        </form>
+    </div>
+</div>
+
+<!-- ATTENDANCE (FIXED) -->
+<div id="attendance" class="section">
+    <div class="card">
+        <h3>Student Attendance</h3>
+
+        <table>
+            <tr>
+                <th>Name</th>
+                <th>Attendance</th>
+            </tr>
+
+            {% for s in students %}
+            <tr>
+                <td>{{ s['name'] }}</td>
+                <td>{{ s['attendance'] }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+<!-- STUDENTS -->
+<div id="students" class="section">
+    <div class="card">
+        <h3>All Students</h3>
+
+        <table>
+            <tr>
+                <th>Name</th>
+                <th>Marks</th>
+                <th>Status</th>
+                <th>Recommendation</th>
+            </tr>
+
+            {% for s in students %}
+            <tr>
+                <td>{{ s['name'] }}</td>
+                <td>{{ s['marks'] }}</td>
+                <td class="{{ 'slow' if s['Prediction']=='Slow Learner' else 'normal' }}">
+                    {{ s['Prediction'] }}
+                </td>
+                <td>{{ s.get('Recommendation','-') }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+<!-- SLOW -->
+<div id="slow" class="section">
+    <div class="card">
+        <h3>Slow Learners</h3>
+
+        <table>
+            <tr>
+                <th>Name</th>
+                <th>Marks</th>
+                <th>Recommendation</th>
+            </tr>
+
+            {% for s in students %}
+            {% if s['Prediction'] == 'Slow Learner' %}
+            <tr>
+                <td>{{ s['name'] }}</td>
+                <td>{{ s['marks'] }}</td>
+                <td>{{ s.get('Recommendation','-') }}</td>
+            </tr>
+            {% endif %}
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+<!-- TOPIC -->
+<div id="topic" class="section">
+    <div class="card">
+        <h3>Topic-wise Slow Learners</h3>
+
+        <table>
+            <tr>
+                <th>Name</th>
+                <th>Topic</th>
+                <th>Week</th>
+                <th>Status</th>
+                <th>Recommendation</th>
+            </tr>
+
+            {% for s in students %}
+            {% if s['Prediction'] == 'Slow Learner' %}
+            <tr>
+                <td>{{ s.get('name','-') }}</td>
+                <td>{{ s.get('topic','N/A') }}</td>
+                <td>{{ s.get('week','N/A') }}</td>
+                <td class="slow">Slow Learner</td>
+                <td>{{ s.get('Recommendation','-') }}</td>
+            </tr>
+            {% endif %}
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+</div>
+</div>
+
+<!-- CHART -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+let data = {};
+
+try {
+    data = JSON.parse('{{ chart_data | safe }}');
+} catch(e) {
+    console.log("Chart error:", e);
+}
+
+if (data.names && data.names.length > 0) {
+    new Chart(document.getElementById('chart'), {
+        type: 'bar',
+        data: {
+            labels: data.names,
+            datasets: [{
+                label: 'Marks',
+                data: data.marks
+            }]
+        }
+    });
+}
+</script>
+
+<!-- NAV -->
+<script>
+function showSection(event, id) {
+    document.querySelectorAll('.section').forEach(sec => {
+        sec.classList.remove('active');
+    });
+
+    document.getElementById(id).classList.add('active');
+
+    document.querySelectorAll('.sidebar a').forEach(a=>{
+        a.classList.remove('active');
+    });
+
+    event.target.classList.add('active');
+}
+</script>
+
+</body>
+</html>

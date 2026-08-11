@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Syllabus</title>
+<style>
+body {
+    font-family: Arial;
+    background: #f4f6fb;
+    padding: 30px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+}
+
+h2 {
+    color: #1e3c72;
+}
+</style>
+</head>
+
+<body>
+
+<h2>AI Subject Syllabus</h2>
+
+{% for unit, content in syllabus.items() %}
+<div class="card">
+    <h3>{{ unit }}</h3>
+    <p>{{ content }}</p>
+</div>
+{% endfor %}
+
+<a href="/logout">Logout</a>
+
+</body>
+</html>

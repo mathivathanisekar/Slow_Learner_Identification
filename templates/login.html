@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+        }
+
+        /* LEFT SIDE */
+        .left {
+            width: 50%;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 60px;
+        }
+
+        .left h1 {
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+
+        .left p {
+            line-height: 1.6;
+            color: #dcdcdc;
+        }
+
+        /* RIGHT SIDE */
+        .right {
+            width: 50%;
+            background: #f4f6fb;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-box {
+            width: 350px;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .login-box h2 {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .login-box p {
+            text-align: center;
+            font-size: 14px;
+            color: gray;
+            margin-bottom: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+        }
+
+        .tabs button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: #eee;
+            cursor: pointer;
+        }
+
+        .tabs button.active {
+            background: #2a5298;
+            color: white;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        button.login-btn {
+            width: 100%;
+            padding: 12px;
+            background: #2a5298;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button.login-btn:hover {
+            background: #1e3c72;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<!-- LEFT -->
+<div class="left">
+    <h1>🎓 Adaptive Student Performance System</h1>
+    <p>
+        Empowering institutions with AI-driven insights to monitor,
+        predict and improve student performance effectively.
+    </p>
+</div>
+
+<!-- RIGHT -->
+<div class="right">
+    <div class="login-box">
+
+        <h2>Welcome Back</h2>
+        <p>Login to your account</p>
+
+        <!-- ROLE SELECT -->
+        <div class="tabs">
+            <button id="studentTab" class="active" onclick="setRole('student')">Student</button>
+            <button id="facultyTab" onclick="setRole('faculty')">Faculty</button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <form id="loginForm" method="post">
+
+            <input name="username" placeholder="Username" required>
+            <input type="password" name="password" placeholder="Password" required>
+
+            <button class="login-btn">Login</button>
+        </form>
+
+    </div>
+</div>
+
+<script>
+    function setRole(role) {
+        const form = document.getElementById("loginForm");
+
+        if (role === "student") {
+            form.action = "/login/student";
+            document.getElementById("studentTab").classList.add("active");
+            document.getElementById("facultyTab").classList.remove("active");
+        } else {
+            form.action = "/login/faculty";
+            document.getElementById("facultyTab").classList.add("active");
+            document.getElementById("studentTab").classList.remove("active");
+        }
+    }
+
+    // default role
+    setRole('student');
+</script>
+
+</body>
+</html>

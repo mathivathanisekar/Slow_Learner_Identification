@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student Dashboard</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI';
+    display: flex;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 220px;
+    height: 100vh;
+    background: #1e3c72;
+    color: white;
+    position: fixed;
+}
+
+.sidebar h2 {
+    text-align: center;
+    padding: 20px;
+}
+
+.sidebar a {
+    display: block;
+    padding: 12px 20px;
+    color: white;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #2a5298;
+}
+
+/* MAIN */
+.main {
+    margin-left: 220px;
+    width: 100%;
+    background: #f4f6fb;
+}
+
+/* HEADER */
+.header {
+    background: #1e3c72;
+    color: white;
+    padding: 15px;
+}
+
+/* CONTENT */
+.container {
+    padding: 30px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+/* TABLE */
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 10px;
+    text-align: center;
+}
+
+th {
+    background: #1e3c72;
+    color: white;
+}
+
+/* SECTION CONTROL */
+.section { display: none; }
+.active { display: block; }
+
+button {
+    background: #2a5298;
+    color: white;
+    padding: 10px;
+    border: none;
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h2>Student</h2>
+
+    <a onclick="showSection(event,'dashboard')" class="active">Dashboard</a>
+    <a onclick="showSection(event,'profile')">Profile</a>
+    <a onclick="showSection(event,'marks')">My Marks</a>
+    <a onclick="showSection(event,'quiz')">Take Quiz</a>
+    <a onclick="showSection(event,'syllabus')">Syllabus</a>
+    <a href="/logout">Logout</a>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<div class="header">
+    <h2>Student Dashboard</h2>
+</div>
+
+<div class="container">
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="section active">
+    <div class="card">
+        <h3>Welcome {{ session['user'] }}</h3>
+
+        <p><b>Total Topics Covered:</b> {{ data|length if data else 0 }}</p>
+
+        <p><b>Total Marks:</b>
+            {% if data %}
+                {{ data | map(attribute='marks') | sum }}
+            {% else %}
+                0
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+<!-- PROFILE -->
+<div id="profile" class="section">
+    <div class="card">
+        <h3>Student Profile</h3>
+
+        <p><b>Name:</b> {{ session['user'] }}</p>
+        <p><b>Year:</b> 3rd Year</p>
+        <p><b>Semester:</b> 5th Sem</p>
+        <p><b>Department:</b> IT</p>
+    </div>
+</div>
+
+<!-- MARKS -->
+<div id="marks" class="section">
+    <div class="card">
+        <h3>Topic-wise Marks</h3>
+
+        <table>
+            <tr>
+                <th>Subject</th>
+                <th>Topic</th>
+                <th>Week</th>
+                <th>Marks</th>
+                <th>Status</th>
+            </tr>
+
+            {% if data and data|length > 0 %}
+                {% for s in data %}
+               <tr>
+    <td>{{ s.subject }}</td>
+    <td>{{ s.topic }}</td>
+    <td>{{ s.week }}</td>
+    <td>{{ s.marks }}</td>
+
+    {% if s.marks|int < 50 %}
+        <td style="color:red; font-weight:bold;">Weak</td>
+    {% else %}
+        <td style="color:green; font-weight:bold;">Good</td>
+    {% endif %}
+</tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td colspan="5">No Marks Available</td>
+                </tr>
+            {% endif %}
+        </table>
+    </div>
+</div>
+
+<!-- QUIZ -->
+<div id="quiz" class="section">
+    <div class="card">
+        <h3>AI Subject Assessment</h3>
+
+        <form action="/submit-quiz" method="post">
+
+            <p>ML full form?</p>
+            <input type="radio" name="q1" value="1"> Machine Learning
+            <input type="radio" name="q1" value="0"> Wrong
+
+            <p>NLP full form?</p>
+            <input type="radio" name="q2" value="1"> Natural Language Processing
+            <input type="radio" name="q2" value="0"> Wrong
+
+            <br><br>
+            <button>Submit</button>
+        </form>
+    </div>
+</div>
+
+<!-- SYLLABUS -->
+<div id="syllabus" class="section">
+    <div class="card">
+        <h3>AI Subject Syllabus</h3>
+
+        <ul>
+            <li><b>UNIT I – Problem Solving</b><br>
+                AI applications, search algorithms, heuristic search, CSP
+            </li><br>
+
+            <li><b>UNIT II – Probabilistic Reasoning</b><br>
+                Naive Bayes, Bayesian inference, Bayesian networks
+            </li><br>
+
+            <li><b>UNIT III – Supervised Learning</b><br>
+                Regression, Logistic Regression, SVM, Decision Trees
+            </li><br>
+
+            <li><b>UNIT IV – Unsupervised Learning</b><br>
+                K-means, KNN, Ensemble methods
+            </li><br>
+
+            <li><b>UNIT V – Neural Networks</b><br>
+                Perceptron, Backpropagation, Deep Learning
+            </li>
+        </ul>
+
+    </div>
+</div>
+
+</div>
+</div>
+
+<!-- NAVIGATION -->
+<script>
+function showSection(event, id) {
+    document.querySelectorAll('.section').forEach(sec => {
+        sec.classList.remove('active');
+    });
+
+    document.getElementById(id).classList.add('active');
+
+    document.querySelectorAll('.sidebar a').forEach(a=>{
+        a.classList.remove('active');
+    });
+
+    event.target.classList.add('active');
+}
+</script>
+
+</body>
+</html>
